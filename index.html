@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>قسطها | منصة السيارات والعقارات والمحلات بالتقسيط - سوريا</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    * { font-family: 'Cairo', sans-serif; }
+    html { scroll-behavior: smooth; }
+    .glass-nav { background: rgba(15, 23, 42, 0.92); backdrop-filter: blur(14px); }
+    .card-hover { transition: transform 0.25s ease, box-shadow 0.25s ease; }
+    .card-hover:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -12px rgba(15, 23, 42, 0.18); }
+    .modal-backdrop { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(5px); }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+  <!-- الشريط العلوي -->
+  <header class="glass-nav text-white sticky top-0 z-40 border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <a href="#top" class="flex items-center gap-2.5 shrink-0">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center font-black text-slate-950 text-xl shadow">ق</div>
+        <div>
+          <div class="font-black text-lg leading-none">قسطها</div>
+          <div class="text-[11px] text-emerald-300 mt-0.5">سوريا • تقسيط 24 شهر</div>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-5 text-sm font-bold">
+        <a href="#listingsSection" onclick="setCategory('all')" class="hover:text-emerald-300 transition">الرئيسية</a>
+        <button onclick="openSectionsOverviewModal()" class="hover:text-emerald-300 transition">الأقسام</button>
+        <button onclick="openAdsCenterModal('all')" class="hover:text-emerald-300 transition">الإعلانات</button>
+        <button onclick="openAddListingModal()" class="hover:text-emerald-300 transition">إضافة إعلان</button>
+        <button onclick="openShamCashModal()" class="hover:text-emerald-300 transition">شام كاش</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openAdsCenterModal('all')" class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm transition">
+          الإعلانات
+        </button>
+        <button onclick="openFavoritesModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs sm:text-sm border border-slate-700 transition">
+          المفضلة (<span id="favCount">0</span>)
+        </button>
+        <button onclick="toggleMobileMenu()" class="md:hidden p-2 rounded-xl bg-slate-800 text-white text-sm" aria-label="القائمة">☰</button>
+      </div>
+    </div>
+
+    <div id="mobileMenu" class="hidden md:hidden bg-slate-900 border-t border-slate-800 px-4 py-3 space-y-2 text-sm font-bold">
+      <button onclick="setCategory('all'); toggleMobileMenu();" class="block w-full text-right py-1.5">الرئيسية (مختلط)</button>
+      <button onclick="openSectionsOverviewModal(); toggleMobileMenu();" class="block w-full text-right py-1.5">تفاصيل الأقسام</button>
+      <button onclick="openAdsCenterModal('all'); toggleMobileMenu();" class="block w-full text-right py-1.5 text-emerald-300">مركز الإعلانات</button>
+      <button onclick="openAddListingModal(); toggleMobileMenu();" class="block w-full text-right py-1.5">إضافة إعلان (500 ل.س شام كاش)</button>
+      <button onclick="openShamCashModal(); toggleMobileMenu();" class="block w-full text-right py-1.5">رمز شام كاش</button>
+    </div>
+  </header>
+
+  <!-- القسم التعريفي والبحث -->
+  <section id="top" class="bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 text-white py-10 sm:py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+        <div class="max-w-2xl space-y-4">
+          <div class="inline-flex flex-wrap items-center gap-2 bg-emerald-500/15 border border-emerald-400/30 text-emerald-200 px-3.5 py-1.5 rounded-full text-xs font-bold">
+            <span>خصم فوري 10% على جميع العروض</span>
+            <span>•</span>
+            <span>تقسيط ثابت 24 شهراً</span>
+            <span>•</span>
+            <span>عمولة نشر 500 ل.س شام كاش</span>
+          </div>
+          <h1 class="text-3xl sm:text-5xl font-black leading-tight">
+            سيارات، عقارات، بيوت إيجار، ومحلات في <span class="text-emerald-400">الرقة، كوباني، وحلب</span>
+          </h1>
+          <p class="text-slate-300 text-sm sm:text-base leading-relaxed">
+            واجهة مختلطة متوازنة تعرض البيوت والسيارات والمحلات معاً، مع حاسبة تقسيط مباشرة وتواصل موحد على الرقم
+            <a href="tel:0934540377" class="text-emerald-300 font-extrabold underline">0934540377</a>.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="openAddListingModal()" class="px-5 py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm shadow-lg transition">
+              + أضف إعلانك الآن
+            </button>
+            <button onclick="openSectionsOverviewModal()" class="px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/15 transition">
+              استعراض تفاصيل الأقسام
+            </button>
+            <a href="https://wa.me/963934540377" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-bold text-sm transition">
+              واتساب 0934540377
+            </a>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-3 lg:w-80 shrink-0">
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4">
+            <div class="text-2xl font-black text-emerald-300" id="statTotal">0</div>
+            <div class="text-xs text-slate-300 mt-1">إجمالي العروض</div>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4">
+            <div class="text-2xl font-black text-amber-300">10%</div>
+            <div class="text-xs text-slate-300 mt-1">خصم مباشر</div>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4">
+            <div class="text-2xl font-black text-sky-300">24</div>
+            <div class="text-xs text-slate-300 mt-1">شهر تقسيط</div>
+          </div>
+          <div class="bg-white/10 border border-white/10 rounded-2xl p-4">
+            <div class="text-2xl font-black text-rose-300">500</div>
+            <div class="text-xs text-slate-300 mt-1">ل.س عمولة نشر</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- شريط البحث والفلترة -->
+      <div class="mt-8 bg-white text-slate-800 rounded-2xl p-3 sm:p-4 shadow-xl grid grid-cols-1 md:grid-cols-4 gap-3">
+        <input id="searchInput" type="text" oninput="applyFilters()" placeholder="ابحث عن سيارة، بيت، محل، أو حي..." class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <select id="cityFilter" onchange="applyFilters()" class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="all">كل المدن والمحافظات</option>
+        </select>
+        <select id="sortFilter" onchange="applyFilters()" class="px-4 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500">
+          <option value="mixed">ترتيب مختلط متوازن</option>
+          <option value="price_asc">الأقل سعراً (بعد الخصم)</option>
+          <option value="price_desc">الأعلى سعراً (بعد الخصم)</option>
+          <option value="installment_asc">الأقل قسطاً شهرياً</option>
+        </select>
+        <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          إعادة ضبط الفلاتر
+        </button>
+      </div>
+      <select id="categoryFilter" class="hidden" aria-hidden="true">
+        <option value="all">all</option>
+        <option value="car">car</option>
+        <option value="house">house</option>
+        <option value="rent">rent</option>
+        <option value="shop">shop</option>
+        <option value="shop_rent">shop_rent</option>
+      </select>
+    </div>
+  </section>
+
+  <!-- تبويبات الأقسام -->
+  <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-7">
+    <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+      <div id="categoryTabs" class="flex flex-wrap gap-2"></div>
+      <button onclick="openSectionsOverviewModal()" class="text-xs sm:text-sm font-extrabold text-emerald-700 hover:text-emerald-800 underline">
+        عرض جدول تفاصيل الأقسام
+      </button>
+    </div>
+    <div id="sectionsOverviewGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3"></div>
+  </section>
+
+  <!-- شبكة العروض -->
+  <main id="listingsSection" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+      <div>
+        <h2 id="listingsHeading" class="text-xl sm:text-2xl font-black text-slate-900">عرض الكل (مختلط متوازن)</h2>
+        <p id="listingsSubheading" class="text-xs sm:text-sm text-slate-500 mt-0.5">البيوت والسيارات والمحلات معاً • الأسعار شاملة خصم 10%</p>
+      </div>
+      <div class="text-sm font-bold text-slate-700 bg-white px-3.5 py-1.5 rounded-xl border border-slate-200">
+        النتائج: <span id="resultsCount" class="text-emerald-600 font-black">0</span>
+      </div>
+    </div>
+
+    <div id="listingsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+  </main>
+
+  <!-- تذييل الصفحة -->
+  <footer class="bg-slate-900 text-slate-300 py-8 border-t border-slate-800 mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div>
+        <span class="font-black text-white">قسطها</span> — منصة السيارات والعقارات والمحلات في سوريا.
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <span>شام كاش: <code class="text-emerald-300">ee3c281a2660e0f0ef4683f320fc9c15</code></span>
+        <a href="tel:0934540377" class="font-bold text-emerald-300 hover:underline">0934540377</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- شريط وصول سريع للجوال -->
+  <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-30 bg-slate-900/95 text-white border border-slate-700 rounded-2xl px-3 py-2 shadow-2xl flex items-center gap-2 sm:hidden">
+    <button onclick="setCategory('all')" class="px-2.5 py-1 rounded-lg bg-slate-800 text-xs font-bold">الكل</button>
+    <button onclick="openAdsCenterModal('all')" class="px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">الإعلانات</button>
+    <button onclick="openAddListingModal()" class="px-2.5 py-1 rounded-lg bg-teal-600 text-white text-xs font-bold">+ إضافة</button>
+  </div>
+
+  <!-- نافذة التفاصيل وحاسبة التقسيط -->
+  <div id="detailsModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('detailsModal')">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span id="detailBadge" class="inline-block px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800"></span>
+          <h3 id="detailTitle" class="text-xl sm:text-2xl font-black text-slate-900 mt-2"></h3>
+          <p id="detailLocation" class="text-sm text-slate-500"></p>
+        </div>
+        <button onclick="closeModal('detailsModal')" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 font-black">✕</button>
+      </div>
+      <img id="detailImage" src="" alt="" class="w-full h-60 object-cover rounded-2xl bg-slate-100" />
+      <p id="detailDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="font-black text-slate-900">حاسبة التقسيط (24 شهراً • خصم 10%)</div>
+          <div class="text-sm font-extrabold text-emerald-700" id="detailFinalPrice"></div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-600 mb-1">نسبة الدفعة الأولى (%)</label>
+            <input id="downPaymentRange" type="range" min="10" max="70" value="25" oninput="updateCalculator()" class="w-full accent-emerald-600" />
+            <div class="text-xs font-bold text-slate-700 mt-1">الدفعة الأولى: <span id="calcDownAmount"></span></div>
+          </div>
+          <div class="bg-white rounded-xl p-3 border border-slate-200 flex flex-col justify-center">
+            <div class="text-xs text-slate-500">القسط الشهري لمدة 24 شهراً</div>
+            <div id="calcMonthlyAmount" class="text-xl font-black text-emerald-700 mt-0.5"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap gap-3">
+        <button id="detailOrderBtn" class="flex-1 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition">
+          تقديم طلب شراء / إيجار
+        </button>
+        <a href="https://wa.me/963934540377" target="_blank" rel="noopener" class="px-5 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm transition">
+          واتساب 0934540377
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة إضافة إعلان جديد (500 ل.س شام كاش) -->
+  <div id="addListingModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('addListingModal')">
+    <div class="bg-white rounded-3xl max-w-xl w-full max-h-[92vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">إضافة إعلان جديد</h3>
+        <button onclick="closeModal('addListingModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+
+      <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 space-y-2 text-sm">
+        <div class="font-black text-emerald-900">عمولة نشر إلزامية: 500 ل.س عبر شام كاش</div>
+        <div class="flex items-center justify-between gap-2 bg-white px-3 py-2 rounded-xl border border-emerald-200">
+          <code id="shamCashCodeDisplay" class="text-xs font-mono font-bold text-slate-800 break-all">ee3c281a2660e0f0ef4683f320fc9c15</code>
+          <button type="button" onclick="copyShamCashCode()" class="px-3 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold shrink-0">نسخ</button>
+        </div>
+      </div>
+
+      <form id="addListingForm" onsubmit="handleAddListing(event)" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">القسم</label>
+            <select id="newCategory" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-bold">
+              <option value="house">عقار / بيت للبيع</option>
+              <option value="rent">بيت / شقة للإيجار</option>
+              <option value="car">سيارة</option>
+              <option value="shop">محل تجاري للبيع</option>
+              <option value="shop_rent">محل تجاري للإيجار</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">المدينة / المحافظة</label>
+            <select id="newCity" required class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm font-bold"></select>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">عنوان الإعلان</label>
+          <input id="newTitle" type="text" required placeholder="مثال: شقة 4 غرف في الرقة - شارع تل أبيض" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold mb-1">السعر الأساسي (ل.س - يطبق خصم 10%)</label>
+            <input id="newPrice" type="number" min="100000" required placeholder="150000000" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold mb-1">رقم مرجع / إيصال شام كاش (500 ل.س)</label>
+            <input id="newShamRef" type="text" required placeholder="مثال: SC-998877" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1">الوصف والمواصفات</label>
+          <textarea id="newDesc" rows="3" required placeholder="اكتب التفاصيل الأساسية والحي والمزايا..." class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm"></textarea>
+        </div>
+
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-sm transition">
+          نشر الإعلان وتأكيد تحويل 500 ل.س
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة مركز الإعلانات -->
+  <div id="adsCenterModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('adsCenterModal')">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">مركز إدارة الإعلانات</h3>
+        <button onclick="closeModal('adsCenterModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <div id="adsCenterTabs" class="flex flex-wrap gap-2">
+        <button onclick="renderAdsCenter('all')" class="px-3 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-bold">الكل</button>
+        <button onclick="renderAdsCenter('mine')" class="px-3 py-1.5 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold">إعلاناتي</button>
+        <button onclick="renderAdsCenter('pending')" class="px-3 py-1.5 rounded-xl bg-amber-100 text-amber-800 text-xs font-bold">بانتظار التحقق (شام كاش)</button>
+        <button onclick="renderAdsCenter('verified')" class="px-3 py-1.5 rounded-xl bg-emerald-100 text-emerald-800 text-xs font-bold">المؤكدة</button>
+      </div>
+      <div id="adsCenterList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تفاصيل الأقسام -->
+  <div id="sectionsOverviewModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('sectionsOverviewModal')">
+    <div class="bg-white rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">مقارنة تفصيلية لأقسام منصة قسطها</h3>
+        <button onclick="closeModal('sectionsOverviewModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm text-right border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="p-3 rounded-tr-xl">القسم</th>
+              <th class="p-3">عدد العروض</th>
+              <th class="p-3">نطاق الأسعار (بعد خصم 10%)</th>
+              <th class="p-3">متوسط القسط (24 شهر)</th>
+              <th class="p-3 rounded-tl-xl">إجراء</th>
+            </tr>
+          </thead>
+          <tbody id="sectionsOverviewTableBody" class="divide-y divide-slate-100"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- نافذة شام كاش -->
+  <div id="shamCashModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('shamCashModal')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">الدفع عبر شام كاش</h3>
+        <button onclick="closeModal('shamCashModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <p class="text-sm text-slate-600">عمولة نشر الإعلان الإلزامية هي <strong>500 ل.س</strong>. انسخ الرمز التالي وأرفق رقم الإيصال عند إضافة الإعلان:</p>
+      <div class="bg-slate-100 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2">
+        <code class="text-xs font-mono font-bold text-slate-900 break-all">ee3c281a2660e0f0ef4683f320fc9c15</code>
+        <button onclick="copyShamCashCode()" class="px-3 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold shrink-0">نسخ</button>
+      </div>
+      <button onclick="closeModal('shamCashModal'); openAddListingModal();" class="w-full py-3 rounded-xl bg-slate-900 text-white font-black text-sm">المتابعة لإضافة إعلان</button>
+    </div>
+  </div>
+
+  <!-- نافذة المفضلة -->
+  <div id="favoritesModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('favoritesModal')">
+    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">العروض المفضلة</h3>
+        <button onclick="closeModal('favoritesModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <div id="favoritesList" class="space-y-3"></div>
+    </div>
+  </div>
+
+  <!-- نافذة الطلب -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4" onclick="if(event.target===this)closeModal('orderModal')">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-xl font-black text-slate-900">تأكيد طلب التقسيط</h3>
+        <button onclick="closeModal('orderModal')" class="w-9 h-9 rounded-xl bg-slate-100 font-black">✕</button>
+      </div>
+      <p id="orderItemSummary" class="text-sm font-bold text-emerald-700 bg-emerald-50 p-3 rounded-xl"></p>
+      <form onsubmit="submitOrder(event)" class="space-y-3">
+        <input id="orderName" type="text" required placeholder="الاسم الكامل" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+        <input id="orderPhone" type="tel" required placeholder="رقم الهاتف (مثال: 0934540377)" class="w-full px-3 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-sm" />
+        <button type="submit" class="w-full py-3 rounded-xl bg-emerald-600 text-white font-black text-sm">إرسال الطلب عبر واتساب</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- إشعار منبثق -->
+  <div id="toast" class="hidden fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl text-sm font-bold border border-emerald-500/40"></div>
+
+  <script>
+    const DISCOUNT_RATE = 0.10;
+    const INSTALLMENT_MONTHS = 24;
+    const LISTING_FEE_SYP = 500;
+    const SHAM_CASH_CODE = 'ee3c281a2660e0f0ef4683f320fc9c15';
+    const CONTACT_PHONE = '0934540377';
+
+    const CITIES = ['الرقة', 'كوباني', 'حلب', 'دمشق', 'الحسكة', 'حمص', 'حماة', 'اللاذقية', 'طرطوس', 'دير الزور'];
+
+    const SECTION_DEFS = [
+      { id: 'all', label: 'الكل (مختلط)', desc: 'بيوت وسيارات ومحلات معاً', accent: 'emerald' },
+      { id: 'house', label: 'عقارات للبيع', desc: '30 بيتاً وشقة للبيع', accent: 'sky' },
+      { id: 'rent', label: 'بيوت للإيجار', desc: '60 بيتاً وشقة للإيجار', accent: 'indigo' },
+      { id: 'car', label: 'سيارات', desc: 'عروض سيارات متنوعة', accent: 'amber' },
+      { id: 'shop', label: 'محلات للبيع', desc: 'محلات تجارية للبيع', accent: 'rose' },
+      { id: 'shop_rent', label: 'محلات للإيجار', desc: '30+ محلاً للإيجار', accent: 'teal' }
+    ];
+
+    const IMAGE_POOLS = {
+      car: [
+        'https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1494976388531-d1058494cdd8?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1580273916550-e323be2ae537?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1617531653332-bd46c24f2068?auto=format&fit=crop&w=1200&q=80'
+      ],
+      house: [
+        'https://images.unsplash.com/photo-1568605114967-8130f3a36994?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1512917774080-9991f1c4c750?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80'
+      ],
+      rent: [
+        'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=1200&q=80'
+      ],
+      shop: [
+        'https://images.unsplash.com/photo-1441986300917-64674bd600d8?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1555529669-e69e7aa0ba9a?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1528698827591-e19ccd7bc23d?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1200&q=80'
+      ],
+      shop_rent: [
+        'https://images.unsplash.com/photo-1604719312566-8912e9227c6a?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1534452203293-494d7ddbf7e0?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1567401893414-76b7b1e5a7a5?auto=format&fit=crop&w=1200&q=80',
+        'https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1200&q=80'
+      ]
+    };
+
+    function svgFallback(title, id) {
+      const hue = (id * 47) % 360;
+      const svg = `<svg xmlns='http://www.w3.org/2000/svg' width='800' height='500'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0%' stop-color='hsl(${hue},55%,22%)'/><stop offset='100%' stop-color='hsl(${(hue+45)%360},60%,36%)'/></linearGradient></defs><rect width='800' height='500' fill='url(#g)'/><text x='50%' y='48%' dominant-baseline='middle' text-anchor='middle' fill='#fff' font-family='Cairo,sans-serif' font-size='34' font-weight='700'>قسطها #${id}</text><text x='50%' y='60%' dominant-baseline='middle' text-anchor='middle' fill='#d1fae5' font-family='Cairo,sans-serif' font-size='22'>${title.replace(/[<>&]/g,'')}</text></svg>`;
+      return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+    }
+
+    function safeStorageGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch {
+        return fallback;
+      }
+    }
+
+    function safeStorageSet(key, value) {
+      try {
+        localStorage.setItem(key, JSON.stringify(value));
+      } catch {}
+    }
+
+    let favorites = safeStorageGet('qassitha_favorites_v1', []);
+    let userListings = safeStorageGet('qassitha_user_listings_v1', []);
+    let activeCategory = 'all';
+    let activeOrderItem = null;
+    let currentDetailItem = null;
+
+    function buildSeedListings() {
+      const list = [];
+      let id = 1;
+      const focusCities = ['الرقة', 'كوباني', 'حلب'];
+
+      // 30 عقاراً للبيع
+      for (let i = 1; i <= 30; i++) {
+        const city = i <= 18 ? focusCities[i % 3] : CITIES[i % CITIES.length];
+        const basePrice = (180 + (i % 12) * 25) * 1000000;
+        list.push({
+          id: id++,
+          category: 'house',
+          title: `فيلا / منزل للبيع رقم ${i}`,
+          city,
+          neighborhood: `الحي ${((i % 6) + 1)}`,
+          basePrice,
+          desc: `عقار سكني واسع بمساحة ${140 + (i % 8) * 20} م² مع إمكانية التقسيط على 24 شهراً بعد خصم 10%.`,
+          image: IMAGE_POOLS.house[i % IMAGE_POOLS.house.length],
+          status: 'verified',
+          isUser: false
+        });
+      }
+
+      // 30 بيت إيجار أساسي + 30 بيت إيجار إضافي في الرقة وكوباني وحلب
+      for (let i = 1; i <= 60; i++) {
+        const isExtraFocus = i > 30;
+        const city = isExtraFocus ? focusCities[i % 3] : CITIES[i % CITIES.length];
+        const basePrice = (18 + (i % 10) * 3) * 1000000;
+        list.push({
+          id: id++,
+          category: 'rent',
+          title: isExtraFocus ? `بيت إيجار مميز (${city}) #${i - 30}` : `شقة / بيت للإيجار #${i}`,
+          city,
+          neighborhood: `القطاع ${((i % 5) + 1)}`,
+          basePrice,
+          desc: `وحدة سكنية جاهزة للإيجار أو التملك الميسر في ${city} مع خصم 10% على العقد.`,
+          image: IMAGE_POOLS.rent[i % IMAGE_POOLS.rent.length],
+          status: 'verified',
+          isUser: false
+        });
+      }
+
+      // 30 محلاً تجارياً في الرقة وكوباني وحلب (موزعة بين بيع وإيجار)
+      for (let i = 1; i <= 30; i++) {
+        const city = focusCities[i % 3];
+        const category = i <= 12 ? 'shop' : 'shop_rent';
+        const basePrice = category === 'shop' ? (220 + (i % 9) * 30) * 1000000 : (35 + (i % 8) * 6) * 1000000;
+        list.push({
+          id: id++,
+          category,
+          title: category === 'shop' ? `محل تجاري للبيع في ${city} #${i}` : `محل تجاري للإيجار في ${city} #${i - 12}`,
+          city,
+          neighborhood: `السوق الرئيسي ${((i % 4) + 1)}`,
+          basePrice,
+          desc: `واجهة تجارية نشطة في ${city} مناسبة لمختلف الأنشطة مع خيارات سداد مرنة.`,
+          image: (category === 'shop' ? IMAGE_POOLS.shop : IMAGE_POOLS.shop_rent)[i % 4],
+          status: 'verified',
+          isUser: false
+        });
+      }
+
+      // 25 سيارة
+      const carModels = ['هيونداي توسان', 'كيا سيراتو', 'تويوتا كورولا', 'كيا سبورتاج', 'هيونداي أكسنت'];
+      for (let i = 1; i <= 25; i++) {
+        const city = focusCities[i % 3];
+        const model = carModels[i % carModels.length];
+        const basePrice = (140 + (i % 10) * 22) * 1000000;
+        list.push({
+          id: id++,
+          category: 'car',
+          title: `${model} ${2016 + (i % 9)}`,
+          city,
+          neighborhood: `معرض ${((i % 5) + 1)}`,
+          basePrice,
+          desc: `سيارة بحالة ممتازة متوفرة في ${city} مع خصم 10% وتقسيط 24 شهراً.`,
+          image: IMAGE_POOLS.car[i % IMAGE_POOLS.car.length],
+          status: 'verified',
+          isUser: false
+        });
+      }
+
+      return list;
+    }
+
+    const seedListings = buildSeedListings();
+
+    function getAllListings() {
+      return [...userListings, ...seedListings];
+    }
+
+    function discountedPrice(basePrice) {
+      return Math.round(basePrice * (1 - DISCOUNT_RATE));
+    }
+
+    function formatSYP(amount) {
+      return Number(amount || 0).toLocaleString('ar-SY') + ' ل.س';
+    }
+
+    function interleaveMixed(items) {
+      const buckets = { house: [], car: [], shop: [], shop_rent: [], rent: [] };
+      items.forEach(item => {
+        if (!buckets[item.category]) buckets[item.category] = [];
+        buckets[item.category].push(item);
+      });
+      const order = ['house', 'car', 'shop', 'shop_rent', 'rent'];
+      const result = [];
+      let added = true;
+      while (added) {
+        added = false;
+        for (const cat of order) {
+          const arr = buckets[cat];
+          if (arr && arr.length) {
+            result.push(arr.shift());
+            added = true;
+          }
+        }
+      }
+      return result;
+    }
+
+    function getCategoryMeta(cat) {
+      return SECTION_DEFS.find(s => s.id === cat) || { id: cat, label: 'عرض', desc: '' };
+    }
+
+    function populateCitySelects() {
+      const filterEl = document.getElementById('cityFilter');
+      const newEl = document.getElementById('newCity');
+      CITIES.forEach(city => {
+        const opt1 = document.createElement('option');
+        opt1.value = city;
+        opt1.textContent = city;
+        filterEl.appendChild(opt1);
+
+        const opt2 = document.createElement('option');
+        opt2.value = city;
+        opt2.textContent = city;
+        newEl.appendChild(opt2);
+      });
+    }
+
+    function renderCategoryTabs() {
+      const wrap = document.getElementById('categoryTabs');
+      wrap.innerHTML = SECTION_DEFS.map(sec => {
+        const active = activeCategory === sec.id;
+        return `<button onclick="setCategory('${sec.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold transition ${active ? 'bg-slate-900 text-white shadow' : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-100'}">${sec.label}</button>`;
+      }).join('');
+    }
+
+    function renderSectionsOverview() {
+      const all = getAllListings();
+      const grid = document.getElementById('sectionsOverviewGrid');
+      const tbody = document.getElementById('sectionsOverviewTableBody');
+
+      const cards = SECTION_DEFS.filter(s => s.id !== 'all').map(sec => {
+        const items = all.filter(x => x.category === sec.id);
+        const count = items.length;
+        const prices = items.map(x => discountedPrice(x.basePrice));
+        const minP = prices.length ? Math.min(...prices) : 0;
+        const maxP = prices.length ? Math.max(...prices) : 0;
+        const avgMonthly = count ? Math.round((prices.reduce((a, b) => a + b, 0) / count) / INSTALLMENT_MONTHS) : 0;
+        return { sec, count, minP, maxP, avgMonthly };
+      });
+
+      grid.innerHTML = cards.map(({ sec, count, avgMonthly }) => `
+        <button onclick="setCategory('${sec.id}')" class="text-right bg-white hover:bg-emerald-50/60 border border-slate-200 rounded-2xl p-4 transition shadow-sm">
+          <div class="text-xs font-bold text-emerald-700">${count} عرض</div>
+          <div class="font-black text-slate-900 mt-1">${sec.label}</div>
+          <div class="text-xs text-slate-500 mt-1">متوسط القسط: ${formatSYP(avgMonthly)}</div>
+        </button>
+      `).join('');
+
+      tbody.innerHTML = cards.map(({ sec, count, minP, maxP, avgMonthly }) => `
+        <tr>
+          <td class="p-3 font-black text-slate-900">${sec.label}</td>
+          <td class="p-3 font-bold">${count}</td>
+          <td class="p-3 text-xs">${formatSYP(minP)} – ${formatSYP(maxP)}</td>
+          <td class="p-3 font-bold text-emerald-700">${formatSYP(avgMonthly)}</td>
+          <td class="p-3"><button onclick="closeModal('sectionsOverviewModal'); setCategory('${sec.id}');" class="px-3 py-1 rounded-lg bg-slate-900 text-white text-xs font-bold">عرض</button></td>
+        </tr>
+      `).join('');
+    }
+
+    function setCategory(cat) {
+      activeCategory = cat;
+      document.getElementById('categoryFilter').value = cat;
+      renderCategoryTabs();
+      applyFilters();
+    }
+
+    function resetFilters() {
+      activeCategory = 'all';
+      document.getElementById('categoryFilter').value = 'all';
+      document.getElementById('searchInput').value = '';
+      document.getElementById('cityFilter').value = 'all';
+      document.getElementById('sortFilter').value = 'mixed';
+      renderCategoryTabs();
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+      const city = document.getElementById('cityFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+
+      let items = getAllListings().filter(item => {
+        if (activeCategory !== 'all' && item.category !== activeCategory) return false;
+        if (city !== 'all' && item.city !== city) return false;
+        if (q) {
+          const hay = `${item.title} ${item.city} ${item.neighborhood} ${item.desc}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      if (sort === 'mixed' && activeCategory === 'all') {
+        items = interleaveMixed(items);
+      } else if (sort === 'price_asc') {
+        items.sort((a, b) => discountedPrice(a.basePrice) - discountedPrice(b.basePrice));
+      } else if (sort === 'price_desc') {
+        items.sort((a, b) => discountedPrice(b.basePrice) - discountedPrice(a.basePrice));
+      } else if (sort === 'installment_asc') {
+        items.sort((a, b) => discountedPrice(a.basePrice) - discountedPrice(b.basePrice));
+      }
+
+      const meta = getCategoryMeta(activeCategory);
+      document.getElementById('listingsHeading').textContent = activeCategory === 'all' ? 'عرض الكل (مختلط متوازن)' : meta.label;
+      document.getElementById('resultsCount').textContent = items.length;
+      document.getElementById('statTotal').textContent = getAllListings().length;
+      renderListings(items);
+    }
+
+    function renderListings(items) {
+      const grid = document.getElementById('listingsGrid');
+      if (!items.length) {
+        grid.innerHTML = `<div class="col-span-full bg-white border border-slate-200 rounded-2xl p-10 text-center text-slate-500 font-bold">لا توجد عروض مطابقة للبحث الحالي.</div>`;
+        return;
+      }
+
+      grid.innerHTML = items.map(item => {
+        const finalPrice = discountedPrice(item.basePrice);
+        const monthly = Math.round((finalPrice * 0.75) / INSTALLMENT_MONTHS);
+        const isFav = favorites.includes(item.id);
+        const meta = getCategoryMeta(item.category);
+        const fallback = svgFallback(item.title, item.id);
+
+        return `
+          <article class="bg-white border border-slate-200 rounded-2xl overflow-hidden card-hover flex flex-col">
+            <div class="relative h-48 bg-slate-100">
+              <img src="${item.image}" alt="${item.title}" loading="lazy" onerror="this.onerror=null;this.src='${fallback}';" class="w-full h-full object-cover" />
+              <span class="absolute top-3 right-3 px-2.5 py-1 rounded-lg bg-slate-900/85 text-white text-xs font-bold">${meta.label}</span>
+              <button onclick="toggleFavorite(${item.id})" class="absolute top-3 left-3 w-9 h-9 rounded-xl bg-white/95 text-rose-600 font-black shadow flex items-center justify-center" title="المفضلة">${isFav ? '♥' : '♡'}</button>
+            </div>
+            <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+              <div>
+                <div class="text-xs font-bold text-slate-500">${item.city} • ${item.neighborhood}</div>
+                <h3 class="font-black text-slate-900 text-base mt-1">${item.title}</h3>
+                <p class="text-xs text-slate-600 mt-1 line-clamp-2">${item.desc}</p>
+              </div>
+              <div class="pt-3 border-t border-slate-100 space-y-2.5">
+                <div class="flex items-baseline justify-between">
+                  <span class="text-xs text-slate-400 line-through">${formatSYP(item.basePrice)}</span>
+                  <span class="text-sm font-black text-emerald-700">${formatSYP(finalPrice)}</span>
+                </div>
+                <div class="text-xs text-slate-600">قسط تقريبي (24 شهر): <strong class="text-slate-900">${formatSYP(monthly)}</strong></div>
+                <div class="flex gap-2">
+                  <button onclick="openDetailsModal(${item.id})" class="flex-1 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-extrabold transition">التفاصيل والحاسبة</button>
+                  <button onclick="openOrderModal(${item.id})" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold transition">طلب</button>
+                </div>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openDetailsModal(id) {
+      const item = getAllListings().find(x => x.id === id);
+      if (!item) return;
+      currentDetailItem = item;
+      const meta = getCategoryMeta(item.category);
+      document.getElementById('detailBadge').textContent = meta.label;
+      document.getElementById('detailTitle').textContent = item.title;
+      document.getElementById('detailLocation').textContent = `${item.city} - ${item.neighborhood}`;
+      document.getElementById('detailImage').src = item.image;
+      document.getElementById('detailImage').onerror = () => {
+        document.getElementById('detailImage').src = svgFallback(item.title, item.id);
+      };
+      document.getElementById('detailDesc').textContent = item.desc;
+      document.getElementById('detailFinalPrice').textContent = `السعر بعد خصم 10%: ${formatSYP(discountedPrice(item.basePrice))}`;
+      document.getElementById('downPaymentRange').value = 25;
+      document.getElementById('detailOrderBtn').onclick = () => {
+        closeModal('detailsModal');
+        openOrderModal(item.id);
+      };
+      updateCalculator();
+      document.getElementById('detailsModal').classList.remove('hidden');
+    }
+
+    function updateCalculator() {
+      if (!currentDetailItem) return;
+      const pct = Number(document.getElementById('downPaymentRange').value || 25);
+      const total = discountedPrice(currentDetailItem.basePrice);
+      const down = Math.round(total * (pct / 100));
+      const monthly = Math.round((total - down) / INSTALLMENT_MONTHS);
+      document.getElementById('calcDownAmount').textContent = `${formatSYP(down)} (${pct}%)`;
+      document.getElementById('calcMonthlyAmount').textContent = formatSYP(monthly);
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(x => x !== id);
+        showToast('تمت الإزالة من المفضلة');
+      } else {
+        favorites.push(id);
+        showToast('تمت الإضافة إلى المفضلة');
+      }
+      safeStorageSet('qassitha_favorites_v1', favorites);
+      updateFavCount();
+      applyFilters();
+    }
+
+    function updateFavCount() {
+      document.getElementById('favCount').textContent = favorites.length;
+    }
+
+    function openFavoritesModal() {
+      const listEl = document.getElementById('favoritesList');
+      const items = getAllListings().filter(x => favorites.includes(x.id));
+      if (!items.length) {
+        listEl.innerHTML = `<div class="text-center text-slate-500 py-8 font-bold">لا توجد عروض في المفضلة بعد.</div>`;
+      } else {
+        listEl.innerHTML = items.map(item => `
+          <div class="flex items-center justify-between gap-3 p-3 rounded-2xl border border-slate-200 bg-slate-50">
+            <div>
+              <div class="font-black text-sm text-slate-900">${item.title}</div>
+              <div class="text-xs text-slate-500">${item.city} • ${formatSYP(discountedPrice(item.basePrice))}</div>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="closeModal('favoritesModal'); openDetailsModal(${item.id});" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">عرض</button>
+              <button onclick="toggleFavorite(${item.id}); openFavoritesModal();" class="px-3 py-1.5 rounded-lg bg-rose-100 text-rose-700 text-xs font-bold">حذف</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      document.getElementById('favoritesModal').classList.remove('hidden');
+    }
+
+    function openOrderModal(id) {
+      const item = getAllListings().find(x => x.id === id);
+      if (!item) return;
+      activeOrderItem = item;
+      document.getElementById('orderItemSummary').textContent = `${item.title} (${item.city}) — السعر بعد الخصم: ${formatSYP(discountedPrice(item.basePrice))}`;
+      document.getElementById('orderModal').classList.remove('hidden');
+    }
+
+    function submitOrder(e) {
+      e.preventDefault();
+      if (!activeOrderItem) return;
+      const name = document.getElementById('orderName').value.trim();
+      const phone = document.getElementById('orderPhone').value.trim();
+      const msg = encodeURIComponent(`مرحباً قسطها، أرغب بطلب: ${activeOrderItem.title} (${activeOrderItem.city}) بسعر ${formatSYP(discountedPrice(activeOrderItem.basePrice))}. الاسم: ${name}، الهاتف: ${phone}`);
+      window.open(`https://wa.me/963934540377?text=${msg}`, '_blank', 'noopener');
+      closeModal('orderModal');
+      showToast('تم تجهيز طلبك على واتساب');
+    }
+
+    function openAddListingModal() {
+      document.getElementById('addListingModal').classList.remove('hidden');
+    }
+
+    function handleAddListing(e) {
+      e.preventDefault();
+      const category = document.getElementById('newCategory').value;
+      const city = document.getElementById('newCity').value;
+      const title = document.getElementById('newTitle').value.trim();
+      const basePrice = Number(document.getElementById('newPrice').value || 0);
+      const shamRef = document.getElementById('newShamRef').value.trim();
+      const desc = document.getElementById('newDesc').value.trim();
+
+      const newItem = {
+        id: Date.now(),
+        category,
+        title,
+        city,
+        neighborhood: 'إعلان مستخدم',
+        basePrice,
+        desc: `${desc} (مرجع شام كاش: ${shamRef} - عمولة ${LISTING_FEE_SYP} ل.س)`,
+        image: (IMAGE_POOLS[category] || IMAGE_POOLS.house)[0],
+        status: 'pending',
+        shamRef,
+        isUser: true
+      };
+
+      userListings.unshift(newItem);
+      safeStorageSet('qassitha_user_listings_v1', userListings);
+      e.target.reset();
+      closeModal('addListingModal');
+      applyFilters();
+      showToast('تمت إضافة إعلانك وبانتظار التحقق من تحويل 500 ل.س عبر شام كاش');
+    }
+
+    function openAdsCenterModal(tab = 'all') {
+      document.getElementById('adsCenterModal').classList.remove('hidden');
+      renderAdsCenter(tab);
+    }
+
+    function renderAdsCenter(tab = 'all') {
+      const container = document.getElementById('adsCenterList');
+      let list = getAllListings();
+      if (tab === 'mine') list = list.filter(x => x.isUser);
+      if (tab === 'pending') list = list.filter(x => x.status === 'pending');
+      if (tab === 'verified') list = list.filter(x => x.status === 'verified');
+
+      if (!list.length) {
+        container.innerHTML = `<div class="text-center text-slate-500 py-6 font-bold">لا توجد إعلانات في هذا التبويب.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.slice(0, 30).map(item => `
+        <div class="flex flex-wrap items-center justify-between gap-3 p-3.5 rounded-2xl border border-slate-200 bg-slate-50">
+          <div>
+            <div class="font-black text-sm text-slate-900">${item.title} <span class="text-xs font-bold text-slate-500">(${item.city})</span></div>
+            <div class="text-xs text-slate-600 mt-0.5">السعر بعد الخصم: ${formatSYP(discountedPrice(item.basePrice))} • الحالة: <strong class="${item.status === 'verified' ? 'text-emerald-700' : 'text-amber-700'}">${item.status === 'verified' ? 'مؤكد' : 'بانتظار التحقق'}</strong></div>
+          </div>
+          <div class="flex gap-2">
+            ${item.isUser && item.status !== 'verified' ? `<button onclick="verifyUserAd(${item.id})" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-bold">تأكيد التحقق</button>` : ''}
+            ${item.isUser ? `<button onclick="deleteUserAd(${item.id})" class="px-3 py-1.5 rounded-lg bg-rose-600 text-white text-xs font-bold">حذف</button>` : `<button onclick="closeModal('adsCenterModal'); openDetailsModal(${item.id});" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-bold">عرض</button>`}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function verifyUserAd(id) {
+      userListings = userListings.map(x => x.id === id ? { ...x, status: 'verified' } : x);
+      safeStorageSet('qassitha_user_listings_v1', userListings);
+      renderAdsCenter('all');
+      applyFilters();
+      showToast('تم تأكيد إعلانك');
+    }
+
+    function deleteUserAd(id) {
+      userListings = userListings.filter(x => x.id !== id);
+      safeStorageSet('qassitha_user_listings_v1', userListings);
+      renderAdsCenter('mine');
+      applyFilters();
+      showToast('تم حذف الإعلان');
+    }
+
+    function openSectionsOverviewModal() {
+      renderSectionsOverview();
+      document.getElementById('sectionsOverviewModal').classList.remove('hidden');
+    }
+
+    function openShamCashModal() {
+      document.getElementById('shamCashModal').classList.remove('hidden');
+    }
+
+    function copyShamCashCode() {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SHAM_CASH_CODE).catch(() => {});
+      }
+      showToast('تم نسخ رمز شام كاش: ' + SHAM_CASH_CODE);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleMobileMenu() {
+      document.getElementById('mobileMenu').classList.toggle('hidden');
+    }
+
+    let toastTimer = null;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    // تهيئة التطبيق
+    populateCitySelects();
+    renderCategoryTabs();
+    renderSectionsOverview();
+    updateFavCount();
+    applyFilters();
+  </script>
+</body>
+</html>
